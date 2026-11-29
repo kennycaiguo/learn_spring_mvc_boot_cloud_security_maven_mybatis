@@ -12,6 +12,8 @@
         <option value="$PROJECT_DIR$/spring-004-bean-lifecycle/pom.xml" />
         <option value="$PROJECT_DIR$/spring-006-annotation/pom.xml" />
         <option value="$PROJECT_DIR$/spring-007-no-xml/pom.xml" />
+        <option value="$PROJECT_DIR$/static-proxy/pom.xml" />
+        <option value="$PROJECT_DIR$/dynamic-proxy/pom.xml" />
       </list>
     </option>
   </component>
