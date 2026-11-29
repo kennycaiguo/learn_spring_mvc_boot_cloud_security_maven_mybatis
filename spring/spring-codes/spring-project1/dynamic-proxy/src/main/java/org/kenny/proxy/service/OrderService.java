@@ -1,4 +1,4 @@
-package org.kenny.mall.service;
+package org.kenny.proxy.service;
 
 /**
  * 订单接口

@@ -1,6 +1,6 @@
-package org.kenny.mall.service.impl;
+package org.kenny.proxy.service.impl;
 
-import org.kenny.mall.service.OrderService;
+import org.kenny.proxy.service.OrderService;
 
 public class OrderServiceImpl implements OrderService {
     @Override

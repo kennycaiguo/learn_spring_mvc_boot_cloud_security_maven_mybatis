@@ -622,7 +622,19 @@ public class Client {
 
 ![image-20261128191035861](./note11-GoF之代理模式.assets/image-20261128191035861.png)
 
+### 3.创建代理类使用JDK的Proxy类的newProxyInstance方法，代码有点复杂它有3个参数，类加载器，接口数组和调用处理器，说明如下
 
+![image-20261128211622832](./note11-GoF之代理模式.assets/image-20261128211622832.png)
+
+### 4.把mall子包改名proxy，然后新建一个包org.kenny.proxy.common。用来存放调用处理器类，起名TimerInvocationHandler，必须实现InvocationHandler接口
+
+![image-20261128214402390](./note11-GoF之代理模式.assets/image-20261128214402390.png)
+
+### 5.然后我们回到创建代理对象的代码，把它修改为下面的样子，运行代码可以通过测试
+
+![image-20261128214747458](./note11-GoF之代理模式.assets/image-20261128214747458.png)
+
+### 注意：调用器类可以一次编写，多个地方使用。
 
 
 
