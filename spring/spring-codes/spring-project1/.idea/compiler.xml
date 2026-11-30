@@ -15,6 +15,7 @@
         <module name="spring-001-first" />
         <module name="spring-006-annotation" />
         <module name="static-proxy" />
+        <module name="dynamic-proxy-cglib" />
         <module name="spring-002-dependency-injection" />
         <module name="dynamic-proxy" />
       </profile>
