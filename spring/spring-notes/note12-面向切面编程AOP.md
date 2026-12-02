@@ -68,7 +68,7 @@ public class UserService{
 
 * **<font style="color:rgb(15, 17, 21);">连接点 Joinpoint</font>**<font style="color:rgb(15, 17, 21);">：程序执行过程中可以插入切面的具体位置（如方法执行前、方法正常返回后、方法抛出异常时、方法最终结束时等）</font>
 * **<font style="color:rgb(15, 17, 21);">切点 Pointcut</font>**<font style="color:rgb(15, 17, 21);">：</font>**<font style="color:rgb(15, 17, 21);">切点本质上就是一个"位置表达式"</font>**<font style="color:rgb(15, 17, 21);">，用来精确指定在哪些连接点织入切面</font>
-* **<font style="color:rgb(15, 17, 21);">通知 Advice</font>**<font style="color:rgb(15, 17, 21);">：在切点处执行的增强逻辑代码</font>
+* **<font style="color:rgb(15, 17, 21);">通知 Advice</font>**<font style="color:rgb(15, 17, 21);">：在切点处执行的增强逻辑代码</font>，通知有**前置通知**，**后置通知**，**环绕通知**，**异常通知**和**返回通知**5类
 * **<font style="color:rgb(15, 17, 21);">切面 Aspect</font>**<font style="color:rgb(15, 17, 21);">：切点 + 通知</font>
 * **<font style="color:rgb(15, 17, 21);">织入 Weaving</font>**<font style="color:rgb(15, 17, 21);">：将切面应用到目标对象的过程</font>
 * **<font style="color:rgb(15, 17, 21);">代理对象 Proxy</font>**<font style="color:rgb(15, 17, 21);">：被增强后产生的对象</font>
@@ -1081,4 +1081,228 @@ public void testSecurity(){
 
 ![1763901002972-6212a72e-2316-44ba-80a2-9c2817a277df.png](./note12-面向切面编程AOP.assets/1763901002972-6212a72e-2316-44ba-80a2-9c2817a277df-206401.png)
 
-# 
+# 扩展：使用AspectJ进行面向切面编程（AOP）
+
+[使用AspectJ进行面向切面编程（AOP） - 知乎](https://zhuanlan.zhihu.com/p/685271784)
+
+
+
+# 演练1：使用spring+aspectJ进行aop开发
+
+## 1.1新建一个模块起名spring-008-aop-aspectj，然后引入相关的依赖
+
+![image-20261130184202888](./note12-面向切面编程AOP.assets/image-20261130184202888.png)
+
+## 1.2在src/main/resources/文件夹里面新建一个配置文件起名spring-aop-aspectj.xml,需要导入context命名空间和aop命名空间
+
+![image-20261130184818427](./note12-面向切面编程AOP.assets/image-20261130184818427.png)
+
+## 1.3新建一个包org.kenny.springaop.service,在里面新建一个OrderService类
+
+![image-20261130185451477](./note12-面向切面编程AOP.assets/image-20261130185451477.png)
+
+## 1.4定义一个切面类，在org.kenny.springaop.aspect包里面定义一个类在他的上面添加一个@Aspect注解即可
+
+![image-20261130190815033](./note12-面向切面编程AOP.assets/image-20261130190815033.png)
+
+## 1.5把OrderService类纳入IoC容器，也就是在他的上面添加@Service注解
+
+![image-20261130191056382](./note12-面向切面编程AOP.assets/image-20261130191056382.png)
+
+## 1.6给切面类添加一个@Component注解，因为他也是一个bean
+
+![image-20261130191412416](./note12-面向切面编程AOP.assets/image-20261130191412416.png)
+
+## 1.7在spring-aop-aspectj.xml配置文件在开启包扫描，包为了编程方便我们把springaop包改名spring，我们扫描org.kenny.spring
+
+![image-20261130200038159](./note12-面向切面编程AOP.assets/image-20261130200038159.png)
+
+## 1.8在切面类里面添加通知，其实就是一个函数，然后在他的上面添加一个注解，在注解里面写切点表达式指定哪些类的哪些方法可以应用切片代理
+
+![image-20261130195235293](./note12-面向切面编程AOP.assets/image-20261130195235293.png)
+
+## 1.9回调spring-aop-aspectj.xml中，开启自动道理功能。默认是使用jdk动态代理我们把proxy-target-class设置为true表示使用CGLiB动态代理
+
+![image-20261130192726430](./note12-面向切面编程AOP.assets/image-20261130192726430.png)
+
+## 1.10测试一下，顺利通过
+
+![image-20261130195352271](./note12-面向切面编程AOP.assets/image-20261130195352271.png)
+
+## 1.11这个通知方法也可以添加切入点参数
+
+![image-20261130195613617](./note12-面向切面编程AOP.assets/image-20261130195613617.png)
+
+# 演练2：使用spring+aspectJ进行aop全注解开发
+
+## 2.1还是上面的项目，我们新建一个config子包，在里面新建一个SpringConfig类然后给它添加一个Configuration注解，然后需要添加组件扫描功能，指定需要扫描的包，还要提交一个EnableAspectJAutoProxy注解开启自动代理
+
+![image-20261130204015309](./note12-面向切面编程AOP.assets/image-20261130204015309.png)
+
+## 2.2 运行下面的测试代码，顺利通过
+
+![image-20261130204104087](./note12-面向切面编程AOP.assets/image-20261130204104087.png)
+
+## 建议以后都使用全注解开发
+
+## 注意，在获取bean的时候，其实可以把前面的名字去掉
+
+![image-20261130204944829](./note12-面向切面编程AOP.assets/image-20261130204944829.png)
+
+# 演练3.通知类型测试
+
+## 3.1还是上面的项目,我们把剩余的通知方法都写上，一共有5个通知方法，注意有一个@Around注解的环绕通知非常重要，而且很特别，如果这个调整方法没有处理好，程序是无法执行目标方法的。而且我们需要它来获取目标方法的执行结果，他的代码是这么写的，参数也比较特别，是ProceedingJoinPoint类型而不是JoinPoint类型，这个需要注意
+
+![image-20261130213316357](./note12-面向切面编程AOP.assets/image-20261130213316357.png)
+
+## 3.2 运行测试代码，效果如下
+
+![image-20261130213506530](./note12-面向切面编程AOP.assets/image-20261130213506530.png)
+
+### 注意：返回后通知或者说是返回通知，是在后者通知之前执行的。因为它的执行时机是在刚刚执行完成目标方法的return语句的时候触发，而后置通知是在方法执行完成后在花括号的外面的时候触发
+
+## 3.3我们可以在环绕通知方法里面用随机的方式来控制目标方法执行或者不执行，比如我们现在修改一下代码
+
+![image-20261130214932175](./note12-面向切面编程AOP.assets/image-20261130214932175.png)
+
+## 3.4 测试一下
+
+![image-20261130215004893](./note12-面向切面编程AOP.assets/image-20261130215004893.png)
+
+![image-20261130215033661](./note12-面向切面编程AOP.assets/image-20261130215033661.png)
+
+![image-20261130215105135](./note12-面向切面编程AOP.assets/image-20261130215105135.png)
+
+### 注意：从这里我们也可以看出，前置通知和后置通知以及返回通知的执行前提是目标方法执行了，而环绕通知总是会执行
+
+## 3.5继续测试，我们把环绕通知的代码再修改一下
+
+![image-20261130215636539](./note12-面向切面编程AOP.assets/image-20261130215636539.png)
+
+## 3.6我们给目标类添加一个目标方法
+
+![image-20261130215820602](./note12-面向切面编程AOP.assets/image-20261130215820602.png)
+
+## 3.7此时运行目标对象的方法，的可以拿到只的，
+
+![image-20261130220256704](./note12-面向切面编程AOP.assets/image-20261130220256704.png)
+
+## 3.8 假如我们在环绕方法里面把返回值改为null
+
+![image-20261130220344684](./note12-面向切面编程AOP.assets/image-20261130220344684.png)
+
+## 3.9再次运行genNumber方法就获取不到值
+
+![image-20261130220431904](./note12-面向切面编程AOP.assets/image-20261130220431904.png)
+
+## 3.10.然后我们把它改回来
+
+![image-20261130220521433](./note12-面向切面编程AOP.assets/image-20261130220521433.png)
+
+## 3.11.此时又能够拿到值了
+
+![image-20261130220558971](./note12-面向切面编程AOP.assets/image-20261130220558971.png)
+
+## 3.12然后我们来参数一下有异常时的执行顺序，我们故意在目标方法里面引发一个异常
+
+![image-20261201113329510](./note12-面向切面编程AOP.assets/image-20261201113329510.png)
+
+## 3.13运行测试代码，效果如下
+
+![image-20261201113633315](./note12-面向切面编程AOP.assets/image-20261201113633315.png)
+
+## 3.14.我们发现运行顺序是 环绕通知的前半部分->前置通知->目标方法(引发了异常)-》异常通知-》后置通知,环绕通知的后半部分没有执行，此外出现异常通知的时候，是不会出现返回通知的。因为程序是不正常结束，return语句没有执行。后置通知是只要你调用了目标方法，不管是否出异常，它都会执行，这个通知也是比较特殊的。还有一点需要注意，如果你的程序是抛异常的，环绕通知的后半部分不会执行，但是如果你的程序是处理异常而且不会把异常往外抛，环绕通知的后半部分会执行。我们来修改一下代码
+
+![image-20261201115509986](./note12-面向切面编程AOP.assets/image-20261201115509986.png)
+
+## 3.15.效果如下
+
+![image-20261201115604137](./note12-面向切面编程AOP.assets/image-20261201115604137.png)
+
+## 3.16注意：在实际开发中，我们更倾向于把异常抛出，而不是吞没，所以一般我们都需要环绕通知的后半部分不要执行。我们还是把代码改回来
+
+![image-20261201120211109](./note12-面向切面编程AOP.assets/image-20261201120211109.png)
+
+## 3.17在控制事务的时候，发生了异常我们是需要处理的，因为事务需要回滚，但是处理后，我们还是需要把他往上抛。因为如果只是一个web项目，我们需要前端知道后端出异常了。
+
+# 演练4.切点表达式优化
+
+## 1.上面的案例中，我们在多个地方使用了同一个切点表达式，但是我们并没有使用代码复用，而且如果需要修改表达式，我们需要修改多个地方，现在我们就会优化一下，我们可以在切片类里面写一个叫做pointcut的空方法，不要有任何代码，然后在他的上面添加切点表达式使用@Pointcut注解
+
+![image-20261201124852663](./note12-面向切面编程AOP.assets/image-20261201124852663.png)
+
+## 2.然后在所有需要切点表达式的地方调用这个函数即可，注意注意在""里面调用
+
+![image-20261201125113214](./note12-面向切面编程AOP.assets/image-20261201125113214.png)
+
+## 3.然后把目标类的引发异常的代码注释了
+
+![image-20261201125202267](./note12-面向切面编程AOP.assets/image-20261201125202267.png)
+
+## 4.发现代码也是可以正常执行的
+
+![image-20261201125245249](./note12-面向切面编程AOP.assets/image-20261201125245249.png)
+
+# 演练5.AOP的实际案例：事务处理
+
+## 1.新建一个模块，起名：spring-009-aop-aspectj-tx,添加相关依赖
+
+![image-20261201130239520](./note12-面向切面编程AOP.assets/image-20261201130239520.png)
+
+## 2.新建一个org.kenny.spring.aop.service包，在里面创建2个接口UserService和OrderService，然后创建一个impl子包，里面创建一个OrderServiceImpl实现类，实现OrderService接口，创建一个UserServiceImpl实现类，实现UserService接口
+
+![image-20261201131522676](./note12-面向切面编程AOP.assets/image-20261201131522676.png)
+
+![image-20261201131600792](./note12-面向切面编程AOP.assets/image-20261201131600792.png)
+
+## 3.在org.kenny.spring.aop包里面新建一个config子包，在里面创建一个SpringConfig类，需要添加@Configuration注解和@ComponentScan注解和一个@EnableAspectJAutoProxy注解
+
+![image-20261201132345742](./note12-面向切面编程AOP.assets/image-20261201132345742.png)
+
+## 4.在org.kenny.spring.aop里面新建一个aspect子包，在里面新建一个TransactionAspect类，注意，这里的写法有点技巧
+
+![image-20261201134544226](./note12-面向切面编程AOP.assets/image-20261201134544226.png)
+
+## 5.为了更加规范，我们修改了这两个接口的方法名称一个saveOrder,另外一个saveUser，然后新建一个测试类，添加一个测试方法
+
+![image-20261201135405506](./note12-面向切面编程AOP.assets/image-20261201135405506.png)
+
+### 代码是可以正常运行的，而且添加了事务功能
+
+![image-20261201135711916](./note12-面向切面编程AOP.assets/image-20261201135711916.png)
+
+## 6.如果此时我们给OrderService添加一个test方法
+
+![image-20261201135958257](./note12-面向切面编程AOP.assets/image-20261201135958257.png)
+
+## 7.调用这个方法，是没有事务功能的
+
+![image-20261201140149852](./note12-面向切面编程AOP.assets/image-20261201140149852.png)
+
+# 演练6.AOP的实际案例：安全日志
+
+## 6.1.创建一个模块，spring-010-aop-aspectj-logging,然后添加相关依赖
+
+![image-20261201141726039](./note12-面向切面编程AOP.assets/image-20261201141726039.png)
+
+## 6.2然后在main/resources文件夹里面新建一个logback.xml
+
+![image-20261201142004583](./note12-面向切面编程AOP.assets/image-20261201142004583.png)
+
+## 6.3.新建一个包org.kenny.spring.config,在里面新建一个SpringConfig类，然后新建一个包org.kenny.spring.service,在里面新建一个UserService类和一个ProductService类，方法名称需要有点规律的。不要太随便因为是要匹配切点表达式的。
+
+![image-20261201143122872](./note12-面向切面编程AOP.assets/image-20261201143122872.png)
+
+![image-20261201142840152](./note12-面向切面编程AOP.assets/image-20261201142840152.png)
+
+![image-20261201142824175](./note12-面向切面编程AOP.assets/image-20261201142824175.png)
+
+## 6.4新建一个aspect子包，在里面新建一个SecureLogAspect类
+
+![image-20261201153532090](./note12-面向切面编程AOP.assets/image-20261201153532090.png)
+
+## 6.5然后我们添加一个测试方法，效果如下
+
+![image-20261201153643460](./note12-面向切面编程AOP.assets/image-20261201153643460.png)
+
+![image-20261201153752331](./note12-面向切面编程AOP.assets/image-20261201153752331.png)

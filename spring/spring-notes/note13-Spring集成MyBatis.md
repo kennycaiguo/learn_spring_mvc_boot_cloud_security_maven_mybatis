@@ -102,6 +102,11 @@ INSERT INTO `t_act` VALUES (2, 'act-002', 0.00);
         <artifactId>HikariCP</artifactId>
         <version>7.0.2</version>
     </dependency>
+    <dependency>
+       <groupId>org.springframework</groupId>
+       <artifactId>spring-aspects</artifactId>
+       <version>6.2.13</version>
+    </dependency>
     <!--junit的依赖-->
     <dependency>
         <groupId>org.junit.jupiter</groupId>
@@ -109,6 +114,12 @@ INSERT INTO `t_act` VALUES (2, 'act-002', 0.00);
         <version>5.11.0</version>
         <scope>test</scope>
     </dependency>
+    <!--Lombok-->
+    <dependency>
+        <groupId>org.projectlombok</groupId>
+        <artifactId>lombok</artifactId>
+        <version>1.18.44</version>
+     </dependency>
 </dependencies>
 ```
 
@@ -478,4 +489,110 @@ spring配置文件有多个，并且可以在spring的核心配置文件中使�
 
 **<font style="color:#F5222D;">注意：在实际开发中，service单独配置到一个文件中，dao单独配置到一个文件中，然后在核心配置文件中引入，养成好习惯。</font>**
 
-# 
+# 项目演练spring集成mybatis
+
+## 1.打开数据库工具，这里使用BeeKeeper，创建一个数据库spring，然后新建一个数据表t_act
+
+![image-20261201161358489](./note13-Spring集成MyBatis.assets/image-20261201161358489.png)
+
+## 2.新建一个模块，起名spring-011-mybatis-integration,然后添加相关的依赖（参考上面的笔记）
+
+![image-20261201164440016](./note13-Spring集成MyBatis.assets/image-20261201164440016.png)
+
+## 3.在src/main/java里面创建一个org.kenny.bank包然后给它添加config,service,mapper,entity子包，在config子包里面新建一个SpringConfig类并且添加必要的注解
+
+![image-20261201165204687](./note13-Spring集成MyBatis.assets/image-20261201165204687.png)
+
+## 然后在entity包里面新建一个Account类,添加lombok库里面的@Data注解可以让lombok帮我们生成getter和setter方法
+
+![image-20261201212328480](./note13-Spring集成MyBatis.assets/image-20261201212328480.png)
+
+## 4.在mapper包里面新建一个AccountMapper接口
+
+![image-20261201181412944](./note13-Spring集成MyBatis.assets/image-20261201181412944.png)
+
+## 5.在service包里面新建一个AccountService接口
+
+![image-20261201180300827](./note13-Spring集成MyBatis.assets/image-20261201180300827.png)
+
+## 6.在service包里面新建一个impl子包，在里面新建一个AccountServiceImpl实现类，实现这个方法，注意这里有一个问题，就Autowired无法自动装配，我们等一下会解决这个问题
+
+![image-20261201181540662](./note13-Spring集成MyBatis.assets/image-20261201181540662.png)
+
+## 7.在main/resources文件夹里面新建一个AccountMapper.xml注意必须和mapper接口在同一个目录下面而且文件的基本名和mapper的类名一样
+
+![image-20261201182209478](./note13-Spring集成MyBatis.assets/image-20261201182209478.png)
+
+## 然后把命名空间改为mapper接口的全限定类名
+
+![image-20261201182520185](./note13-Spring集成MyBatis.assets/image-20261201182520185.png)
+
+## 8.回到mapper接口，使用MyBatisX来生成sql语句标签
+
+![image-20261201182636987](./note13-Spring集成MyBatis.assets/image-20261201182636987.png)
+
+![image-20261201182724475](./note13-Spring集成MyBatis.assets/image-20261201182724475.png)
+
+## 9.在main/resources文件夹类名创建一个mybatis-config.xml文件，只保留settings标签和类型别名标签
+
+![image-20261201190021291](./note13-Spring集成MyBatis.assets/image-20261201190021291.png)
+
+## 10.然后我们来编写sql语句
+
+![image-20261201190416307](./note13-Spring集成MyBatis.assets/image-20261201190416307.png)
+
+## 11.在main/resources文件夹里面新建一个application.properties文件，内容如下
+
+![image-20261201192453336](./note13-Spring集成MyBatis.assets/image-20261201192453336.png)
+
+## 12回到SpringConfig类，我们需要给它添加注解开启更多功能，在配置之前我们需要在application.properties文件中添加一个配置，就是mybatis的配置文件名称和类型别名对应的包
+
+![image-20261201200746255](./note13-Spring集成MyBatis.assets/image-20261201200746255.png)
+
+## 13.然后我们来添加配置数据源和sqlSessionFactoryBean
+
+![image-20261201201059004](./note13-Spring集成MyBatis.assets/image-20261201201059004.png)
+
+![image-20261201201118681](./note13-Spring集成MyBatis.assets/image-20261201201118681.png)
+
+## 14.然后我们在SpringConfig中永一个注解来配置mapper扫描
+
+![image-20261201201851035](./note13-Spring集成MyBatis.assets/image-20261201201851035.png)
+
+## 15.配置事务管理器
+
+![image-20261201202238072](./note13-Spring集成MyBatis.assets/image-20261201202238072.png)
+
+## 16还需要开启事务
+
+![image-20261201203112440](./note13-Spring集成MyBatis.assets/image-20261201203112440.png)
+
+## 17.然后我们来测试一下，顺利通过
+
+![image-20261201212405116](./note13-Spring集成MyBatis.assets/image-20261201212405116.png)
+
+## 18.到数据库里面刷新一下，发现的确转账成功
+
+![image-20261201212442409](./note13-Spring集成MyBatis.assets/image-20261201212442409.png)
+
+## 19.我们在AccountServiceImpl的transfer方法模拟一下出现异常
+
+![image-20261201212950186](./note13-Spring集成MyBatis.assets/image-20261201212950186.png)
+
+## 20.运行程序，就会程序异常，此时转出账户的去金额语句扣了，但是转入账户没有加上，事务应该回滚
+
+![image-20261201213112864](./note13-Spring集成MyBatis.assets/image-20261201213112864.png)
+
+## 我们刷新数据库，发现数据没有变化，说明回滚成功
+
+![image-20261201213219119](./note13-Spring集成MyBatis.assets/image-20261201213219119.png)
+
+## 把人造异常代码删除，
+
+![image-20261201213628845](./note13-Spring集成MyBatis.assets/image-20261201213628845.png)
+
+### 此时它运行又正常了
+
+![image-20261201213713133](./note13-Spring集成MyBatis.assets/image-20261201213713133.png)
+
+![image-20261201213727384](./note13-Spring集成MyBatis.assets/image-20261201213727384.png)

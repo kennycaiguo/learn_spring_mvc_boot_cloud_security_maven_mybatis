@@ -15,6 +15,12 @@
         <option value="$PROJECT_DIR$/static-proxy/pom.xml" />
         <option value="$PROJECT_DIR$/dynamic-proxy/pom.xml" />
         <option value="$PROJECT_DIR$/dynamic-proxy-cglib/pom.xml" />
+        <option value="$PROJECT_DIR$/spring-005-loop-dependencies/pom.xml" />
+        <option value="$PROJECT_DIR$/spring-008-aop-aspectj/pom.xml" />
+        <option value="$PROJECT_DIR$/spring-009-aop-tx/pom.xml" />
+        <option value="$PROJECT_DIR$/spring-010-aop-aspectj-logging/pom.xml" />
+        <option value="$PROJECT_DIR$/spring-009-aop-aspectj-tx/pom.xml" />
+        <option value="$PROJECT_DIR$/spring-011-mybatis-integration/pom.xml" />
       </list>
     </option>
   </component>

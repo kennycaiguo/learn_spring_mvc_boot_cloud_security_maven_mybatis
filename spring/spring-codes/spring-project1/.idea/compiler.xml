@@ -8,16 +8,21 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="spring-007-no-xml" />
-        <module name="factory-method" />
         <module name="spring-003-bean-create" />
+        <module name="spring-008-aop-aspectj" />
         <module name="simple-factory" />
-        <module name="spring-004-bean-lifecycle" />
         <module name="spring-001-first" />
+        <module name="spring-002-dependency-injection" />
+        <module name="dynamic-proxy" />
+        <module name="spring-010-aop-aspectj-logging" />
+        <module name="spring-005-loop-dependencies" />
+        <module name="factory-method" />
+        <module name="spring-009-aop-aspectj-tx" />
+        <module name="spring-004-bean-lifecycle" />
         <module name="spring-006-annotation" />
         <module name="static-proxy" />
         <module name="dynamic-proxy-cglib" />
-        <module name="spring-002-dependency-injection" />
-        <module name="dynamic-proxy" />
+        <module name="spring-011-mybatis-integration" />
       </profile>
     </annotationProcessing>
   </component>

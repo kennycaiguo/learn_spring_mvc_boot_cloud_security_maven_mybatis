@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <!--开启mybatis日志功能-->
+    <settings>
+        <setting name="logImpl" value="STDOUT_LOGGING"/>
+        <!--开启驼峰命名自动映射-->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+    </settings>
+    <!--
+       配置类型别名
+       在 MyBatis 中，框架本身不支持直接为 Mapper.xml 的 namespace（命名空间）配置别名。
+       MyBatis 仅在全局配置文件中提供 <typeAliases> 标签，用于为 Java 实体类起别名。
+    -->
+<!--    <typeAliases>-->
+<!--        &lt;!&ndash;指定包名，该包下面的类就可以使用简化类名&ndash;&gt;-->
+<!--        <package name="org.kenny.bank.entity"/>-->
+<!--    </typeAliases>-->
+<!--在SpringConfig类里面配置了类型别名，这里就不用配置了-->
+
+</configuration>

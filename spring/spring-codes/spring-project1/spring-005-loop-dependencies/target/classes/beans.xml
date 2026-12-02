@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!--将bean类对象的生命周期交给spring IoC容器管理-->
+   <!--bean对象默认是单例的，scope可以设置是否单例，默认值是singleton单例-->
+<!--    <bean id="husbandBean" class="org.kenny.spring.bean.Husband">-->
+<!--        <property name="name" value="Jack" />-->
+<!--        <property name="wife" ref="wifeBean" />-->
+<!--    </bean>-->
+<!--    <bean id="wifeBean" class="org.kenny.spring.bean.Wife" >-->
+<!--        <property name="name" value="Mary" />-->
+<!--        <property name="husband" ref="husbandBean" />-->
+<!--    </bean>-->
+
+    <!--bean对象默认是单例的，scope可以设置是否单例，默认值是singleton单例，改为prototype就是多例-->
+    <bean id="husbandBean" class="org.kenny.spring.bean.Husband" scope="prototype">
+        <property name="name" value="Jack" />
+        <property name="wife" ref="wifeBean" />
+    </bean>
+    <bean id="wifeBean" class="org.kenny.spring.bean.Wife" scope="singleton">
+        <property name="name" value="Mary" />
+        <property name="husband" ref="husbandBean" />
+    </bean>
+</beans>

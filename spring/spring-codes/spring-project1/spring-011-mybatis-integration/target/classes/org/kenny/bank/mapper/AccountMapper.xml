@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.kenny.bank.mapper.AccountMapper">
+    <select id="selectByActNo" resultType="Account">
+          select id,act_no,balance from t_act where act_no=#{actNo}
+    </select>
+    <update id="updateBalanceByActNo">
+           update t_act set balance=#{balance} where act_no=#{actNo}
+    </update>
+
+
+</mapper>

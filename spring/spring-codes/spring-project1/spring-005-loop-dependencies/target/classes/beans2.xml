@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!--将bean类对象的生命周期交给spring IoC容器管理-->
+    <bean id="husbandBean" class="org.kenny.spring.bean.Husband" >
+        <property name="name" value="小王" />
+        <property name="wife" ref="wifeBean" />
+    </bean>
+
+    <bean id="wifeBean" class="org.kenny.spring.bean.Wife">
+        <constructor-arg name="name" value="小娟" />
+        <constructor-arg name="husband" ref="husbandBean" />
+    </bean>
+<!--注意，spring不支持都是采用构造函数注入的循环依赖，两个类在最少要有一个采用setter注入，这里是无法解决的。-->
+</beans>
