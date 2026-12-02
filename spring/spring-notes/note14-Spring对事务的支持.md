@@ -386,7 +386,7 @@ public class IsolationService2 {
 
 **<font style="color:#E8323C;"></font>**
 
-#### 只读事务
+#### 只读事务，只是一个标记，并不能够阻止用户写数据，建议在只有查询语句的方法上面标注，可以提高效率
 
 ```java
 @Transactional(readOnly = true)
@@ -407,8 +407,8 @@ public class IsolationService2 {
 **<font style="color:rgb(15, 17, 21);">如果被追问“写了数据会怎样”：</font>**<font style="color:rgb(15, 17, 21);">\
 </font><font style="color:rgb(15, 17, 21);">“需要特别注意的是，它通常是一个</font>**<font style="color:rgb(15, 17, 21);">提示而非强制约束</font>**<font style="color:rgb(15, 17, 21);">。在大多数情况下，误操作写数据依然会成功。但有些平台，比如Hibernate，可能会在提交时抛出异常。所以，我们不能依赖它来防止写操作，而应把它当作一种性能和规范上的最佳实践。”</font>
 
-**<font style="color:rgb(15, 17, 21);">总结（一句话收尾）：</font>**\
-<font style="color:rgb(15, 17, 21);">“所以，在我的项目中，我们会强制要求所有纯查询方法都加上 </font><code><font style="color:rgb(15, 17, 21);background-color:rgb(235, 238, 242);">@Transactional(readOnly = true)</font></code><font style="color:rgb(15, 17, 21);">，这既是为了性能，也是为了代码的清晰和规范。”</font>
+**<font style="color:rgb(15, 17, 21);">总结（一句话收尾）：</font>**
+所以，在我的项目中，我们会强制要求**所有纯查询方法都加上@Transactional(readOnly = true)**，这既是为了性能，也是为了代码的清晰和规范。
 
 #### 设置事务的异常回滚规则
 
@@ -532,3 +532,121 @@ public class IsolationService2 {
 
 ### 注意，在设计开发中只需要使用默认的REQUIRED，所以一般我们不需要去设置propagation，就使用默认值
 
+# 事务隔离级别演练
+
+## 1.新建一个IsolationService1类，设置事务的隔离级别为Isolation.READ_UNCOMMITTED，在里面有一个getAccount方法，调用mapper接口的selectByActNo获取一个账户并且返回
+
+![image-20261202150317177](./note14-Spring对事务的支持.assets/image-20261202150317177.png)
+
+## 2.然后我们新建一个IsolationService2类，在这里类里面调用mapper接口的insert方法保存账户。这里不配置事务隔离级别，也就是使用默认值，然后我们故意制造一个模拟的网络延迟
+
+![image-20261202151446955](./note14-Spring对事务的支持.assets/image-20261202151446955.png)
+
+## 3.因为我们的IsolationService1的方法设置了读取未提交级别，我们来看看它能否获取到IsolationService2没有提交的数据，注意，这里需要运行2个测试程序一个保存，一个读取，先执行保存的测试代码，这里会延迟20秒，我们马上运行读取代码
+
+![image-20261202152309239](./note14-Spring对事务的支持.assets/image-20261202152309239.png)
+
+### 读取可以获取到数据
+
+![image-20261202152433639](./note14-Spring对事务的支持.assets/image-20261202152433639.png)
+
+## 4.我们把IsolationService1的方法发事务隔离级别改为读取提交的，
+
+![image-20261202152733867](./note14-Spring对事务的支持.assets/image-20261202152733867.png)
+
+## 5.先从数据库里面删除这个新账号
+
+![image-20261202160914994](./note14-Spring对事务的支持.assets/image-20261202160914994.png)
+
+## 运行测试代码4后马上运行测试代码3，此时在test4测试代码结束之前就拿不到数据
+
+![image-20261202161019987](./note14-Spring对事务的支持.assets/image-20261202161019987.png)
+
+## 6.在测试4完成后，我们再来获取数据，就可以获取到
+
+![image-20261202161239484](./note14-Spring对事务的支持.assets/image-20261202161239484.png)
+
+# 事务超时演练
+
+## 这里我们演示超过10秒如果该事务中所有的DML语句还没有执行完毕的话，最终结果会选择回滚
+
+## 1.还是上面的项目，我们在IsolationService2的Transactional注解里面设置timeout=10，表示10秒以后就是超时，会引发回滚，即使已经成功了也会回滚，还有一点，纯java代码导致的延迟不会触发注解的timeout检查，需要再执行一条sql语句才会触发
+
+![image-20261202162630225](./note14-Spring对事务的支持.assets/image-20261202162630225.png)
+
+## 2.把数据库中的新账号删除
+
+![image-20261202162943135](./note14-Spring对事务的支持.assets/image-20261202162943135.png)
+
+## 3.此时只需要运行测试4代码，发现不通过
+
+![image-20261202163239566](./note14-Spring对事务的支持.assets/image-20261202163239566.png)
+
+### 数据库里面有没有新增记录
+
+![image-20261202163319290](./note14-Spring对事务的支持.assets/image-20261202163319290.png)
+
+### 先是创建成功了，然后超时回滚了，所以最终还是没有增加新账户
+
+## 4.如果我们把最后那条数据库操作语句注释了，
+
+![image-20261202163802586](./note14-Spring对事务的支持.assets/image-20261202163802586.png)
+
+## 5.再运行测试04代码的不会触发超时的，也就是会新增账户
+
+![image-20261202163936935](./note14-Spring对事务的支持.assets/image-20261202163936935.png)
+
+![image-20261202163951388](./note14-Spring对事务的支持.assets/image-20261202163951388.png)
+
+# 关于只读事务
+
+## 只读事务，只是一个标记，并不能够阻止用户写数据成功，用户仍然能够写入数据，建议在只有查询语句的方法上面标注，可以提高效率。建议不要在有增删改操作的方法中添加这个注解参数。以免引起问题。
+
+# 关于事务的异常回滚规则（参考上面的笔记）
+
+Spring 的 `@Transactional` 注解**默认只在遇到未捕获的 `RuntimeException`（运行时异常）及其子类，以及 `Error` 及其子类时触发事务回滚**；遇到受检异常（Checked Exception，如 `IOException`、`SQLException` 等）默认不会回滚。
+
+核心规则
+
+- **会默认回滚的异常**：`RuntimeException` 及其子类、`Error` 及其子类。
+- **默认不回滚的异常**：`Exception` 中除 `RuntimeException` 外的受检异常。
+- **异常被吞掉不回滚**：方法内部用 `try-catch` 捕获异常后没有重新抛出，事务代理感知不到异常，默认不会回滚。
+
+常见用法与配置示例
+
+- **让受检异常也回滚**：通过 `rollbackFor` 指定异常类，常见写法是 `@Transactional(rollbackFor = Exception.class)` 或 `@Transactional(rollbackFor = Throwable.class)`。
+- **排查与实践细节**：可参考 [Spring `@Transactional`默认回滚机制与异常处理](https://www.google.com/goto?url=CAESZAHEIkXXnoIjQDxc5YE_UWJWyFk1j1Wa08M66Jj52mDMxkbeDvTOqH3R2RQpXgpggDM3lSQSFE9rOOCHecXK71ItOHdyf8D8Ep-AKPNoE4cFVrvjp6YxP9yb77ahfk00cJs4jCQ) 或 [Spring `@Transactional` 详解](https://www.google.com/goto?url=CAESfwHEIkXXbYaTk7s2nWDXGts8g_vsTeYYK3GQvZAGnMR_N2lCA4zZNAZQc4svmkIZ1c7G7pKkQOg2YVHhbOb3IU6r6omqBwZyiZE_beDncojltPIaPEgKWbW6ySaF6kuRzqjaKDCrvd7E2ZD2Z6S--cnRKbvSi7BNaaw2REbgHeM) 了解配置与嵌套调用细节。
+
+# 扩展：java都有哪些常见的编译时异常
+
+Java 中的**编译时异常**（也叫**受检异常 / Checked Exception**）指的是继承自 `Exception` 但**不是** `RuntimeException` 及其子类的异常。编译器会强制要求你用 `try...catch` 捕获或用 `throws` 声明抛出，否则无法通过编译。
+
+常见的编译时异常包括：
+
+- **`IOException`**：输入输出异常，处理文件读写、网络通信等操作时很常见。
+- **`FileNotFoundException`**：文件未找到异常（`IOException` 的子类），尝试打开不存在或不可访问的文件时触发。
+- **`EOFException`**：文件或流意外到达末尾异常（`IOException` 的子类），读取数据时提前遇到结束符时触发。
+- **`SQLException`**：数据库访问异常，执行 JDBC 查询、连接数据库出错时抛出。
+- **`ClassNotFoundException`**：类未找到异常，使用 `Class.forName()` 等按名称加载类但找不到对应类定义时触发。
+- **`InterruptedException`**：线程中断异常，线程处于等待、休眠或阻塞状态（如 `Thread.sleep()`、`Object.wait()`）时被其他线程中断抛出。
+- **`ParseException`**：解析异常，常见于字符串转日期（如 `SimpleDateFormat.parse()`）格式不匹配时。
+- **`CloneNotSupportedException`**：不支持克隆异常，调用未实现 `Cloneable` 接口对象的 `clone()` 方法时抛出。 [[1](https://www.google.com/goto?url=CAESaAHEIkXXRTppjfTFD3a43HF-I21ciTohv9qZbGz_fte-puDgCHnS-37PZ03_trgViyKacHCjVDhF2QNgVHkzEpybqWqxDREQoF-fSHFlZXwg4a2mg8lCi7hkSyYHVm9YzUp1QdCBGk2R), [2](https://www.google.com/goto?url=CAEScwHEIkXX9rl6EYAst6rOOpXAlzuMCJcW8geK4UC8mtwZCAL9GMg9RNnAq0s5T96pU-vPv8l-BPkzLTLZ3t5RNu_VsOXIvtazEnrz7HP4wIMVTq4tXdqLyRAZtiBp7zFjTzwu8oYvbZHTCreGAKAwTYc-cKA), [3](https://www.google.com/goto?url=CAESeQHEIkXXgCiY7mt3VapFT1jj4v8zeJ1moHBuS59zpNaXm21qF41MlxlG1mFTFagDi0ZoWrbWGWF7CWOv5jGhypCXSta0QBCngHDqObgeaKvo2Ui3zjMTJLElTSmZRrhtpdnFJnIileneAru6PcyXgz9SBkVb5ZwqlWk)]
+- SocketException
+- ReflectiveOperationException
+- IOException
+- UnsupportedEncodingException
+
+想深入看概念和分类规则，可以参考[廖雪峰 Java 教程中的异常说明](https://www.google.com/goto?url=CAESfgHEIkXXgyJs-NfF2NcvZQtQsqIKXzOsg3PNUd56EnCzJjIU2MrYLna993xSyR8jAS0Ww-w5mVtIKQSfSYRqm7cAGufGwrv-BxXHFD_ZLM3N28GdyGVbj7iksJ9BgzJFQtHVcd7rJ-wmj5CRHVYRS3SzMilqC4JRW2mq4YJS8A)；想看更多具体例子的处理方式，可以浏览 [CSDN 博客的常见编译时异常整理](https://www.google.com/goto?url=CAEScwHEIkXX9rl6EYAst6rOOpXAlzuMCJcW8geK4UC8mtwZCAL9GMg9RNnAq0s5T96pU-vPv8l-BPkzLTLZ3t5RNu_VsOXIvtazEnrz7HP4wIMVTq4tXdqLyRAZtiBp7zFjTzwu8oYvbZHTCreGAKAwTYc-cKA)
+
+# 扩展：java都有哪些运行时异常
+
+- **`NullPointerException`（空指针异常）**：在值为 `null` 的对象引用上调用方法或访问字段。
+- **`IndexOutOfBoundsException`（索引越界异常）**：访问数组、字符串或集合时索引超出合法范围（常见子类包括 `ArrayIndexOutOfBoundsException`、`StringIndexOutOfBoundsException`）。
+- **`ClassCastException`（类型转换异常）**：试图将对象强制转换为不是其实例的子类。
+- **`IllegalArgumentException`（非法参数异常）**：向方法传入了不合法或不合适的参数（常见子类包括 `NumberFormatException`，如将非数字字符串转为数值）。
+- **`IllegalStateException`（非法状态异常）**：在环境或对象处于不适当的状态时调用了方法。
+- **`ArithmeticException`（算术异常）**：出现不合法的算术条件，例如整数除以零。
+- **`ArrayStoreException`（数组存储异常）**：试图将错误类型的对象存入指定类型的数组中。
+- **`UnsupportedOperationException`（不支持操作异常）**：对象不支持所请求的特定操作（常见于只读集合修改等场景）。
+- **`ConcurrentModificationException`（并发修改异常）**：在迭代集合的同时以非安全方式修改了集合结构。
+- **`SecurityException`（安全异常）**：由安全管理器抛出，表示违反了安全策略。
