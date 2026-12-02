@@ -17,4 +17,10 @@ public interface AccountMapper {
      * @return 更新的记录条数，1表示更新成功，其它值表示更新失败
      */
     int updateBalanceByActNo(Account account);
+
+    /**
+     * 保存账户信息
+     * @param account
+     */
+    void insert(Account account);
 }

@@ -171,18 +171,27 @@ public class AccountServiceImpl implements AccountService {
 
 事务中的重点属性：
 
-* 事务传播行为
-* 事务隔离级别
-* 事务超时
-* 只读事务
-* 设置出现哪些异常回滚事务
-* 设置出现哪些异常不回滚事务
+* 事务传播行为  propagation
+
+* 事务隔离级别  isolation
+
+* 事务超时         timeout
+
+* 只读事务         readonly
+
+* 设置出现哪些异常回滚事务  rollBackFor
+
+* 设置出现哪些异常不回滚事务 noRollBackFor
+
+  
 
 #### 事务传播行为
 
 什么是事务的传播行为？
 
 在 `service1` 类中有 `a()` 方法，在 `service2` 类中有 `b()` 方法，`a()` 方法上有事务，`b()` 方法上也有事务，当 `a()` 方法执行过程中调用了 `b()` 方法，事务是如何传递的？合并到一个事务里？还是开启一个新的事务？这就是事务传播行为。
+
+![image-20261202112537326](./note14-Spring对事务的支持.assets/image-20261202112537326.png)
 
 事务传播行为在spring框架中被定义为枚举类型：
 
@@ -193,7 +202,7 @@ public class AccountServiceImpl implements AccountService {
 * REQUIRED：支持当前事务，如果不存在就新建一个(默认)**<font style="color:#E8323C;">【有就加入，没有就新建】</font>**
 * SUPPORTS：支持当前事务，如果当前没有事务，就以非事务方式执行\*\*<font style="color:#E8323C;">【有就加入，没有就不管了】</font>\*\*
 * MANDATORY：<font style="color:rgb(77, 77, 77);">必须运行在一个事务中，如果当前没有事务正在发生，将抛出一个异常</font>**<font style="color:#E8323C;">【有就加入，没有就抛异常】</font>**
-* REQUIRES_NEW：**<font style="color:#E8323C;">【不管有没有，直接开启一个新事务，开启的新事务和之前的事务不存在嵌套关系，之前事务被挂起，</font>****<font style="color:rgb(15, 17, 21);">挂起就是把当前事务暂停，等新事务完成后，再恢复继续执行，两者是完全独立的（回滚互不影响）</font>****<font style="color:#E8323C;">】</font>**
+* REQUIRES_NEW：**<font style="color:#E8323C;">【不管有没有，直接开启一个新事务，开启的新事务和之前的事务不存在嵌套关系，之前事务被挂起，</font>****<font style="color:rgb(15, 17, 21);">挂起就是把当前事务暂停，等新事务完成后，再恢复继续执行，两者是完全独立的（回滚互不影响）</font>****<font style="color:#E8323C;">】</font>**,两个事务是平行关系，一个事务回滚不会导致另外一个事务回滚
 * NOT_SUPPORTED：<font style="color:rgb(77, 77, 77);">以非事务方式运行，如果有事务存在，挂起当前事务</font>**<font style="color:#E8323C;">【不支持事务，存在就挂起】</font>**
 * NEVER：<font style="color:rgb(77, 77, 77);">以非事务方式运行，如果有事务存在，抛出异常</font>**<font style="color:#E8323C;">【不支持事务，存在就抛异常】</font>**
 * NESTED：<font style="color:rgb(77, 77, 77);">如果当前正有一个事务在进行中，则该方法应当运行在一个嵌套式事务中。被嵌套的事务可以独立于外层事务进行提交或回滚。如果外层事务不存在，行为就像REQUIRED一样。</font>**<font style="color:#E8323C;">【当前有事务的话，就在这个事务里再嵌套一个基于保存点的依赖子事务，嵌套的事务可以独立的提交和回滚。当前没有事务就和REQUIRED一样。嵌套事务的特点是：外层回滚会导致内层回滚】</font>**
@@ -205,6 +214,8 @@ public class AccountServiceImpl implements AccountService {
 ```
 
 可以编写程序测试一下传播行为：**<font style="color:#DF2A3F;">需要分成两个类来进行测试，在一个类中测不出来，主要原因是Spring的事务管理是基于AOP代理的，而在同一个类内部的方法调用不会经过事务拦截器（不会经过代理）。</font>****<font style="color:#117CEE;">本类中的 A 调用 B，一切以 A 的事务状态为准</font>****<font style="color:#DF2A3F;">（或者说：B 的事务注解在本类内部调用时完全失效）。可以在上面银行账户转账的 </font>**<code>**<font style="color:#DF2A3F;">AccountService</font>**</code>**<font style="color:#DF2A3F;">中添加一个方法 </font>**<code>**<font style="color:#DF2A3F;">transfer2()</font>**</code>**<font style="color:#DF2A3F;">，该方法上不添加 </font>**<code>**<font style="color:#DF2A3F;">@Transactional</font>**</code>**<font style="color:#DF2A3F;">注解，让它调用 </font>**<code>**<font style="color:#DF2A3F;">transfer()</font>**</code>**<font style="color:#DF2A3F;">方法，然后再测试类中调用 </font>**<code>**<font style="color:#DF2A3F;">transfer2()</font>**</code>**<font style="color:#DF2A3F;">方法，你会发现即使</font>**<code>**<font style="color:#DF2A3F;">transfer()</font>**</code>**<font style="color:#DF2A3F;">方法上有 </font>**<code>**<font style="color:#DF2A3F;">@Transactional</font>**</code>**<font style="color:#DF2A3F;">注解，事务也是无效的，因为 </font>**<code>**<font style="color:#DF2A3F;">transfer2()</font>**</code>**<font style="color:#DF2A3F;">上没有事务。</font>**
+
+`@Transactional` 注解的默认传播行为是 **`REQUIRED`**（对应 `Propagation.REQUIRED`）
 
 ```java
 @Transactional(propagation = Propagation.REQUIRED)
@@ -433,5 +444,91 @@ public class IsolationService2 {
 * `rollbackFor` 用于 **扩展** 回滚的异常范围。
 * `noRollbackFor` 用于 **缩小** 回滚的异常范围。
 
+# 事务传播行为演练
 
+## 1.还是011项目，新建2个类MyService1然后创建一个MyService2类
+
+![image-20261202115406799](./note14-Spring对事务的支持.assets/image-20261202115406799.png)
+
+## 2.给MyService1类添加@Service注解，创建一个save方法添加@Transactional注解，设置propagation属性为REQUIRED，然后利用@Autowired注入一个AccountMapper的实例，在里面调用他的insert方法，注意此时这个方法还没有创建
+
+![image-20261202115655920](./note14-Spring对事务的支持.assets/image-20261202115655920.png)
+
+## 3.此时我们需要在AccountMapper中创建这个insert方法
+
+![image-20261202115753561](./note14-Spring对事务的支持.assets/image-20261202115753561.png)
+
+## 4.然后需要在mapper.xml文件里面创建这个接口对应的sql标签
+
+![image-20261202121058495](./note14-Spring对事务的支持.assets/image-20261202121058495.png)
+
+## 5.在这个insert标签里面写sql语句
+
+![image-20261202122130237](./note14-Spring对事务的支持.assets/image-20261202122130237.png)
+
+## 6.我们把MyService1的代码复制一下粘贴到MyService2中，修改一下@Transactional的propagation属性的值
+
+![image-20261202122753789](./note14-Spring对事务的支持.assets/image-20261202122753789.png)
+
+## 7.然后我们修改一下MyService1的代码，在里面注入一个MyService2的对象，在MyService1的save方法中除了保存数据，还会调用MyService2的对象save方法保存数据，我们把代码用try...catch包裹起来
+
+![image-20261202124256211](./note14-Spring对事务的支持.assets/image-20261202124256211.png)
+
+### 注意：此时两个类的Transactional的propagation参数的值都是Propagation.REQUIRED
+
+## 8.此时是没有问题的，
+
+![image-20261202124542801](./note14-Spring对事务的支持.assets/image-20261202124542801.png)
+
+## 我们来写一个测试代码，顺利通过
+
+![image-20261202124605264](./note14-Spring对事务的支持.assets/image-20261202124605264.png)
+
+## 9.查看数据库，的确创建了2个账户
+
+![image-20261202124836669](./note14-Spring对事务的支持.assets/image-20261202124836669.png)
+
+## 10.现在，我们把那两个新账户删除，
+
+![image-20261202125041931](./note14-Spring对事务的支持.assets/image-20261202125041931.png)
+
+## 在MyService2的save方法里面我们认为的制造一个异常
+
+![image-20261202123744937](./note14-Spring对事务的支持.assets/image-20261202123744937.png)
+
+## 11.然后执行测试代码，就会抛异常
+
+![image-20261202125436146](./note14-Spring对事务的支持.assets/image-20261202125436146.png)
+
+## 12.此时刷新数据库，发现没有创建任何账户，说明这两个方法现在在同一个事务里面，一个失败，另一个也会失败，即使MyService1里面的方法没有问题。
+
+![image-20261202125554458](./note14-Spring对事务的支持.assets/image-20261202125554458.png)
+
+## 13.我们把MyService2类里面的方法的Transactional注解的propagation参数的值改为Propagation.REQUIRES_NEW
+
+![image-20261202130404558](./note14-Spring对事务的支持.assets/image-20261202130404558.png)
+
+## 14.先注释掉异常代码，
+
+![image-20261202130548688](./note14-Spring对事务的支持.assets/image-20261202130548688.png)
+
+## 15.此时程序是能够正常执行的
+
+![image-20261202130702351](./note14-Spring对事务的支持.assets/image-20261202130702351.png)
+
+![image-20261202130734146](./note14-Spring对事务的支持.assets/image-20261202130734146.png)
+
+## 16.然后我们再把这两条记录删除
+
+![image-20261202130849728](./note14-Spring对事务的支持.assets/image-20261202130849728.png)
+
+## 17.放开MyService2里面的异常代码，此时测试仍然通过
+
+![image-20261202131258126](./note14-Spring对事务的支持.assets/image-20261202131258126.png)
+
+## 18不过只有003账户创建成功，因为Propagation.REQUIRES_NEW的运行机制是一个事务有问题不会影响另外一个事务
+
+![image-20261202131413326](./note14-Spring对事务的支持.assets/image-20261202131413326.png)
+
+### 注意，在设计开发中只需要使用默认的REQUIRED，所以一般我们不需要去设置propagation，就使用默认值
 
