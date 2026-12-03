@@ -37,6 +37,10 @@ BeanWrapper wrapper = new BeanWrapperImpl(targetObject);
 
 **<font style="color:#F5222D;"></font>**
 
+### 注意：装饰器模式和代理模式的区别
+
+![image-20261203111054653](./note15-Spring中的八大模式.assets/image-20261203111054653.png)
+
 ## 观察者模式
 
 ### 什么是观察者模式
